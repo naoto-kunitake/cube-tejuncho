@@ -54,6 +54,10 @@ export function Screen({ label, isWide = false, children }: ScreenProps) {
       aria-label={label}
       className={cn('mx-auto flex min-h-dvh w-full flex-col', isWide ? 'max-w-186' : 'max-w-140')}
     >
+      {/* 外すと、ホーム画面から開いたときにiOS 26以降がステータスバーの下へ掛けるぼかしが、固定していないトップバーの題に重なる。
+          iOSは上端に固定した全幅・高さ10px超の要素に背景色の宣言があると、ぼかしの代わりにその色で塗る。
+          bg-clip-textを外して塗ると、上端の12pxが流れる内容を覆う */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-10 h-3 bg-ground bg-clip-text" />
       {children}
     </section>
   );
