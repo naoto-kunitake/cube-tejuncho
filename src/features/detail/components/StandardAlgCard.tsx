@@ -7,6 +7,7 @@ import { copy } from '@/copy';
 import type { WideStyle } from '@/lib/alg/format';
 
 import { PlayPill } from './PlayPill';
+import { StepFigures } from './StepFigures';
 
 type StandardAlgCardProps = {
   alg: string;
@@ -35,6 +36,7 @@ export function StandardAlgCard({ alg, wideStyle, editPath, onUse, onPlay }: Sta
           {copy.detail.registerMyself}
         </Link>
       </div>
+      <StepFigures text={alg} wideStyle={wideStyle} />
     </div>
   );
 }

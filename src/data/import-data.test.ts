@@ -20,6 +20,13 @@ describe('importData', () => {
     expect(result).toEqual({ ok: true, value: document });
   });
 
+  it('1手ごとの図の設定がない古いJSONは、図を出す設定で読み込める', () => {
+    const document = createEmptyDocument();
+    const { showStepFigures: _omitted, ...settings } = document.settings;
+    const result = importData(JSON.stringify({ ...document, settings }));
+    expect(result.ok && result.value.settings.showStepFigures).toBe(true);
+  });
+
   it('JSON でない文字列は読み込めない', () => {
     expect(importData('{').ok).toBe(false);
   });

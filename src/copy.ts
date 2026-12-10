@@ -122,6 +122,7 @@ type Copy = {
     frontColors: Record<FrontColor, string>;
     showArrows: string;
     showCueFigure: string;
+    showStepFigures: string;
     playback: string;
     playbackSpeed: string;
     playbackSpeeds: Record<Settings['playbackSpeed'], string>;
@@ -406,6 +407,7 @@ export const copy = {
     frontColors: { green: '緑', red: '赤', blue: '青', orange: '橙' },
     showArrows: '入れ替えの矢印',
     showCueFigure: '判断の手がかり',
+    showStepFigures: '1手ごとの図',
     playback: '再生',
     playbackSpeed: '速度',
     playbackSpeeds: { slow: '遅い', normal: '標準', fast: '速い' },

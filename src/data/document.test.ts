@@ -34,6 +34,13 @@ describe('DocumentSchema', () => {
     ).toBe(false);
   });
 
+  it('1手ごとの図の設定がない文書は、図を出す設定として通る', () => {
+    const document = createEmptyDocument();
+    const { showStepFigures: _omitted, ...settings } = document.settings;
+    const result = DocumentSchema.safeParse({ ...document, settings });
+    expect(result.success && result.data.settings.showStepFigures).toBe(true);
+  });
+
   it('知らない設定値は通らない', () => {
     const document = createEmptyDocument();
     const broken = { ...document, settings: { ...document.settings, topColor: 'red' } };
@@ -48,6 +55,7 @@ describe('createEmptyDocument', () => {
       frontColor: 'green',
       showArrows: true,
       showCueFigure: true,
+      showStepFigures: true,
       greyUnrelated: true,
       playbackSpeed: 'normal',
       wideStyle: 'r',
