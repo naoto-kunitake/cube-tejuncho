@@ -1,18 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as TwistyExports from '@/components/player/twisty';
 import { copy } from '@/copy';
-import { createEmptyDocument } from '@/data/document';
+import { type AlgEntry, createEmptyDocument } from '@/data/document';
 import { useDocumentStore } from '@/data/store';
+import * as StepViews from '@/lib/cube/step-views';
 
 import { DetailScreen } from './DetailScreen';
 
 vi.mock('@/components/player/twisty', async (importOriginal) => {
   const original = await importOriginal<typeof TwistyExports>();
   return { ...original, loadTwisty: vi.fn(() => new Promise(() => undefined)) };
+});
+
+// 失敗の筋書きだけ差し替えられるように、本物を包んでおく
+vi.mock('@/lib/cube/step-views', async (importOriginal) => {
+  const original = await importOriginal<typeof StepViews>();
+  return { ...original, stepViewsOf: vi.fn(original.stepViewsOf) };
 });
 
 function renderDetail(path: string) {
@@ -28,6 +35,37 @@ function renderDetail(path: string) {
 beforeEach(() => {
   useDocumentStore.setState({ document: createEmptyDocument() });
 });
+
+function alg(text: string): AlgEntry {
+  return { text, mnemonic: '', fingering: '' };
+}
+
+// 1手ごとの図は読み上げから外してあるので、役割では引けない。図の並びの1マスを数える
+function stepFigureCells(container: HTMLElement): Element[] {
+  return [...container.querySelectorAll('ol[aria-hidden="true"] > li')];
+}
+
+// 状態の計算が終わって、全部のマスに図が入るまで待つ
+async function drawnStepFigureCells(container: HTMLElement): Promise<Element[]> {
+  await waitFor(() => {
+    const cells = stepFigureCells(container);
+    expect(cells.length > 0 && cells.every((cell) => cell.querySelector('polygon') !== null)).toBe(true);
+  });
+  return stepFigureCells(container);
+}
+
+function registerMainAlg(text: string, altAlgs: AlgEntry[] = []) {
+  useDocumentStore.getState().saveRegistration('pll-ua', { recognition: '', mainAlg: alg(text), altAlgs });
+}
+
+// 1マス目の図のステッカー (矢じりも多角形なので、ステッカーの27枚だけを取る)
+function firstStickers(cells: Element[]): SVGPolygonElement[] {
+  const [first] = cells;
+  if (first === undefined) {
+    throw new Error('no step figure');
+  }
+  return [...first.querySelectorAll('polygon')].slice(0, 27);
+}
 
 describe('DetailScreen', () => {
   it('判断の文章には読み上げ用の見出しが付く', () => {
@@ -229,5 +267,128 @@ describe('DetailScreen', () => {
     expect(screen.getByText('判断だけ')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: copy.detail.writeRecognition })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: copy.detail.registerAlg })).toHaveAttribute('href', '/p/p2/edit');
+  });
+});
+
+describe('DetailScreen の1手ごとの図', () => {
+  it('メイン手順のカードに、手の数だけ図を並べる', async () => {
+    registerMainAlg("R U R'");
+    const { container } = renderDetail('/p/pll-ua');
+    const cells = await drawnStepFigureCells(container);
+    expect(cells.map((cell) => cell.textContent)).toEqual(['R', 'U', "R'"]);
+  });
+
+  it('各マスに3面のステッカーを描く', async () => {
+    registerMainAlg('R');
+    const { container } = renderDetail('/p/pll-ua');
+    expect(firstStickers(await drawnStepFigureCells(container))).toHaveLength(27);
+  });
+
+  it('その手で動かない層のステッカーを薄くする (Rなら27枚のうち12枚)', async () => {
+    registerMainAlg('R');
+    const { container } = renderDetail('/p/pll-ua');
+    const stickers = firstStickers(await drawnStepFigureCells(container));
+    expect(stickers.filter((sticker) => sticker.style.fillOpacity !== '')).toHaveLength(12);
+  });
+
+  it('動く列に矢印を引く', async () => {
+    registerMainAlg('R');
+    const { container } = renderDetail('/p/pll-ua');
+    const [cell] = await drawnStepFigureCells(container);
+    expect(cell?.querySelectorAll('line').length).toBeGreaterThan(0);
+  });
+
+  it('上面の色の設定を変えると、図の色も変わる', async () => {
+    registerMainAlg('R');
+    const { container } = renderDetail('/p/pll-ua');
+    const before = firstStickers(await drawnStepFigureCells(container)).map((sticker) => sticker.style.fill);
+    act(() => {
+      useDocumentStore.getState().updateSettings({ topColor: 'white' });
+    });
+    await waitFor(async () => {
+      const after = firstStickers(await drawnStepFigureCells(container)).map((sticker) => sticker.style.fill);
+      expect(after).not.toEqual(before);
+    });
+  });
+
+  it('ほかの手順のカードには図を出さない', async () => {
+    registerMainAlg("R U R'", [alg("L' U' L U")]);
+    const { container } = renderDetail('/p/pll-ua');
+    expect(await drawnStepFigureCells(container)).toHaveLength(3);
+  });
+
+  it('未登録なら基本手順のカードに図を出す', async () => {
+    const { container } = renderDetail('/p/pll-ua');
+    expect(screen.getByRole('button', { name: copy.detail.useThisAlg })).toBeInTheDocument();
+    expect((await drawnStepFigureCells(container)).length).toBeGreaterThan(0);
+  });
+
+  it('図の記号は2層回しの表記の設定で出る', async () => {
+    const document = createEmptyDocument();
+    document.settings.wideStyle = 'Rw';
+    useDocumentStore.setState({ document });
+    registerMainAlg("r U r'");
+    const { container } = renderDetail('/p/pll-ua');
+    const cells = await drawnStepFigureCells(container);
+    expect(cells.map((cell) => cell.textContent)).toEqual(['Rw', 'U', "Rw'"]);
+  });
+
+  it('括弧の塊は、最初と最後の手に括弧を添える', async () => {
+    registerMainAlg("F (R U R') F'");
+    const { container } = renderDetail('/p/pll-ua');
+    const cells = await drawnStepFigureCells(container);
+    expect(cells.map((cell) => cell.textContent)).toEqual(['F', '(R', 'U', "R')", "F'"]);
+  });
+
+  it('括弧の後ろに回数が付く手順には図を出さない', () => {
+    registerMainAlg("(R U R' U')2");
+    const { container } = renderDetail('/p/pll-ua');
+    expect(stepFigureCells(container)).toHaveLength(0);
+  });
+
+  it('読めない手順には図を出さない', () => {
+    registerMainAlg('R U Q');
+    const { container } = renderDetail('/p/pll-ua');
+    expect(stepFigureCells(container)).toHaveLength(0);
+  });
+
+  it('設定で切にすると図を出さない', () => {
+    const document = createEmptyDocument();
+    document.settings.showStepFigures = false;
+    useDocumentStore.setState({ document });
+    const { container } = renderDetail('/p/pll-ua');
+    expect(stepFigureCells(container)).toHaveLength(0);
+  });
+
+  it('設定で切にしても、手順の文字と再生は残る', () => {
+    const document = createEmptyDocument();
+    document.settings.showStepFigures = false;
+    useDocumentStore.setState({ document });
+    renderDetail('/p/pll-ua');
+    expect(screen.getByRole('button', { name: copy.detail.play })).toBeInTheDocument();
+  });
+
+  it('図の計算に失敗したら図だけを消し、再生は残す', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(StepViews.stepViewsOf).mockRejectedValueOnce(new Error('broken'));
+    registerMainAlg("R U R'");
+    const { container } = renderDetail('/p/pll-ua');
+    await waitFor(() => {
+      expect(stepFigureCells(container)).toHaveLength(0);
+    });
+    expect(screen.getByRole('button', { name: copy.detail.play })).toBeInTheDocument();
+    logged.mockRestore();
+  });
+
+  it('自作のパターンのメイン手順にも図を出す', async () => {
+    const document = createEmptyDocument();
+    document.categories = [{ id: 'c1', name: 'COLL' }];
+    document.patterns = [{ id: 'p1', categoryId: 'c1', name: 'Sune', createdAt: '', updatedAt: '' }];
+    document.registrations = [
+      { patternId: 'p1', recognition: '', mainAlg: alg("R U R' U R U2 R'"), altAlgs: [], createdAt: '', updatedAt: '' },
+    ];
+    useDocumentStore.setState({ document });
+    const { container } = renderDetail('/p/p1');
+    expect(await drawnStepFigureCells(container)).toHaveLength(7);
   });
 });

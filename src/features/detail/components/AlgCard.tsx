@@ -11,6 +11,7 @@ import type { WideStyle } from '@/lib/alg/format';
 import { cn } from '@/lib/utils';
 
 import { PlayPill } from './PlayPill';
+import { StepFigures } from './StepFigures';
 
 type AlgCardProps = {
   alg: AlgEntry;
@@ -23,7 +24,7 @@ type AlgCardProps = {
   onPlay: () => void;
 };
 
-// 手順 → 再生と編集 → 覚え方・指使い の縦積み。手順の文字を全幅に出すため横に何も置かない。
+// 手順 → 再生と編集 → 覚え方・指使い → 1手ごとの図 の縦積み。手順の文字を全幅に出すため横に何も置かない。
 // 編集は再生と同じ行の右端に記号だけで置く (主操作は左、副操作は右端。回転記号の行の再生と同じ置き方)
 export function AlgCard({ alg, wideStyle, index, editPath, caseCheck, onPlay }: AlgCardProps) {
   const isMain = index === 0;
@@ -75,6 +76,7 @@ export function AlgCard({ alg, wideStyle, index, editPath, caseCheck, onPlay }: 
           )}
         </dl>
       )}
+      {isMain && <StepFigures text={alg.text} wideStyle={wideStyle} />}
     </div>
   );
 }
