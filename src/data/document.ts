@@ -49,6 +49,8 @@ const SettingsSchema = z.object({
   frontColor: z.enum(FRONT_COLORS),
   showArrows: z.boolean(),
   showCueFigure: z.boolean(),
+  // defaultを外すと、この項目ができる前に保存した文書と書き出したJSONが検証に落ち、壊れた文書として退避される
+  showStepFigures: z.boolean().default(true),
   greyUnrelated: z.boolean(),
   playbackSpeed: z.enum(['slow', 'normal', 'fast']),
   wideStyle: z.enum(WIDE_STYLES),
@@ -82,6 +84,7 @@ function createDefaultSettings(): Settings {
     frontColor: 'green',
     showArrows: true,
     showCueFigure: true,
+    showStepFigures: true,
     greyUnrelated: true,
     playbackSpeed: 'normal',
     wideStyle: 'r',
