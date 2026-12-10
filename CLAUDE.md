@@ -67,6 +67,7 @@
 | 判断の手がかり (図) | cueFigure | |
 | 入れ替えの矢印 | arrows | |
 | 図 | figure | 部品は`TopFigure` `CubeFigure`。回転記号の図は`CubeFigure` + `moveFigureView` |
+| 1手ごとの図 | stepFigures | 部品は`StepFigures`。出すかの設定は`showStepFigures` |
 | 再生シート | PlayerSheet | |
 | 書き出す / 読み込む | exportData / importData | |
 | 外観モード | appearance | `'auto' \| 'light' \| 'dark'` |
