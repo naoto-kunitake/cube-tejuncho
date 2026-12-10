@@ -89,6 +89,15 @@ export function OptionSections({ settings, onChange }: OptionSectionsProps) {
             }}
           />
         </SettingRow>
+        <SettingRow label={copy.settings.showStepFigures}>
+          <Switch
+            label={copy.settings.showStepFigures}
+            checked={settings.showStepFigures}
+            onChange={(showStepFigures) => {
+              onChange({ showStepFigures });
+            }}
+          />
+        </SettingRow>
       </SettingsSection>
       <SettingsSection title={copy.settings.playback}>
         <SettingRow label={copy.settings.playbackSpeed} wrapsOnNarrow>

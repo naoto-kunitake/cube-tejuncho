@@ -84,6 +84,13 @@ describe('SettingsScreen', () => {
     expect(useDocumentStore.getState().document.settings.showArrows).toBe(false);
   });
 
+  it('スイッチで1手ごとの図をオフにできる', async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await user.click(screen.getByRole('switch', { name: copy.settings.showStepFigures }));
+    expect(useDocumentStore.getState().document.settings.showStepFigures).toBe(false);
+  });
+
   it('テーマ色の見本を選ぶと設定に色が入り、墨に戻せる', async () => {
     const user = userEvent.setup();
     renderSettings();
