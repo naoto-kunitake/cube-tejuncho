@@ -103,30 +103,42 @@ describe('stepArrowLinesOf', () => {
     ]);
   });
 
-  it("持ち替えに ' が付くと2本とも逆向き", () => {
+  it("持ち替えに ' が付くと3本とも逆向き", () => {
     expect(stepArrowLinesOf(move('x', "'"))).toEqual([
       { face: 'f', from: 2, to: 8 },
+      { face: 'f', from: 1, to: 7 },
       { face: 'f', from: 0, to: 6 },
     ]);
   });
 
-  it('xはRと同じ向きで左右の列に引く', () => {
+  it("z' はFと逆向きで、上面の3行すべてに引く", () => {
+    expect(stepArrowLinesOf(move('z', "'"))).toEqual([
+      { face: 'u', from: 8, to: 6 },
+      { face: 'u', from: 5, to: 3 },
+      { face: 'u', from: 2, to: 0 },
+    ]);
+  });
+
+  it('xはRと同じ向きで、前面の3列すべてに引く', () => {
     expect(stepArrowLinesOf(move('x'))).toEqual([
       { face: 'f', from: 8, to: 2 },
+      { face: 'f', from: 7, to: 1 },
       { face: 'f', from: 6, to: 0 },
     ]);
   });
 
-  it('yはUと同じ向きで上下の行に引く', () => {
+  it('yはUと同じ向きで、前面の3行すべてに引く', () => {
     expect(stepArrowLinesOf(move('y'))).toEqual([
       { face: 'f', from: 2, to: 0 },
+      { face: 'f', from: 5, to: 3 },
       { face: 'f', from: 8, to: 6 },
     ]);
   });
 
-  it('zはFと同じ向きで上面の手前と奥の行に引く', () => {
+  it('zはFと同じ向きで、上面の3行すべてに引く', () => {
     expect(stepArrowLinesOf(move('z'))).toEqual([
       { face: 'u', from: 6, to: 8 },
+      { face: 'u', from: 3, to: 5 },
       { face: 'u', from: 0, to: 2 },
     ]);
   });

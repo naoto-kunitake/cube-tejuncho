@@ -33,11 +33,11 @@ const WIDE_LINES: Record<Exclude<LayerBase, 'M' | 'E' | 'S'>, ArrowLine> = {
   B: reverse(LAYER_LINES.S),
 };
 
-// 持ち替えは全体が動くので、外側の2列に引く (x・y・zはR・U・Fと同じ向き)
+// 中の列を空けると、RとL'のような2つの面の回転に見える。中層の記号はL・D・Fと同じ向きなので、R・U・Fと同じ向きにするにはMとEだけ逆にする
 const ROTATION_LINES: Record<'x' | 'y' | 'z', readonly ArrowLine[]> = {
-  x: [LAYER_LINES.R, reverse(LAYER_LINES.L)],
-  y: [LAYER_LINES.U, reverse(LAYER_LINES.D)],
-  z: [LAYER_LINES.F, reverse(LAYER_LINES.B)],
+  x: [LAYER_LINES.R, reverse(LAYER_LINES.M), reverse(LAYER_LINES.L)],
+  y: [LAYER_LINES.U, reverse(LAYER_LINES.E), reverse(LAYER_LINES.D)],
+  z: [LAYER_LINES.F, LAYER_LINES.S, reverse(LAYER_LINES.B)],
 };
 
 function plainLinesOf(base: MoveBase, isWide: boolean): readonly ArrowLine[] {
