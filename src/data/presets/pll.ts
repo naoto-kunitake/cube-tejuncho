@@ -12,6 +12,8 @@ export type PllPreset = {
   shape: PllShape;
   standardAlg: string;
   // 図の定義。手順にAUFが含まれても向きが変わらないよう、置換の型が定義と一致する向きで持つ (ノートのAUF正規化)
+  // 一覧で目を置く位置を揃えるため、ヘッドライト1つはヘッドライトを奥、3連は3連を奥 (図の上端) に置く。
+  // 図を回すときは側面の色も同じ向きに巡回させる (回すだけだと入れ替わらないパーツが別の色の面に来て、矢印と合わなくなる)
   view: TopView;
   // 上面9マスの位置 (0 = 左上、4 = 中央) で、[出発, 行き先]
   arrows: readonly Arrow[];
@@ -118,15 +120,15 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     standardAlg: "x R2 D2 R U R' D2 R U' R x'",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
-      f: ['G', 'G', 'O'],
-      r: ['B', 'O', 'B'],
-      b: ['G', 'B', 'R'],
-      l: ['O', 'R', 'R'],
+      f: ['B', 'G', 'G'],
+      r: ['B', 'O', 'O'],
+      b: ['R', 'B', 'R'],
+      l: ['G', 'R', 'O'],
     },
     arrows: [
-      [0, 8],
+      [0, 6],
       [2, 0],
-      [8, 2],
+      [6, 2],
     ],
   },
   {
@@ -155,16 +157,16 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     standardAlg: "R U R' U' R' F R2 U' R' U' R U R' F'",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
-      f: ['G', 'G', 'O'],
-      r: ['G', 'R', 'B'],
-      b: ['B', 'B', 'O'],
-      l: ['R', 'O', 'R'],
+      f: ['O', 'B', 'R'],
+      r: ['O', 'O', 'G'],
+      b: ['B', 'G', 'B'],
+      l: ['R', 'R', 'G'],
     },
     arrows: [
-      [2, 8],
-      [3, 5],
-      [5, 3],
-      [8, 2],
+      [1, 7],
+      [6, 8],
+      [7, 1],
+      [8, 6],
     ],
   },
   {
@@ -174,16 +176,16 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     standardAlg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
-      f: ['G', 'B', 'O'],
-      r: ['G', 'O', 'B'],
-      b: ['B', 'G', 'O'],
-      l: ['R', 'R', 'R'],
+      f: ['O', 'G', 'R'],
+      r: ['O', 'R', 'G'],
+      b: ['B', 'B', 'B'],
+      l: ['R', 'O', 'G'],
     },
     arrows: [
-      [1, 7],
-      [2, 8],
-      [7, 1],
-      [8, 2],
+      [3, 5],
+      [5, 3],
+      [6, 8],
+      [8, 6],
     ],
   },
   {
@@ -193,16 +195,16 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     standardAlg: "y2 x R2 F R F' R U2 r' U r U2 x'",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
-      f: ['G', 'G', 'O'],
-      r: ['G', 'B', 'B'],
-      b: ['B', 'O', 'O'],
-      l: ['R', 'R', 'R'],
+      f: ['O', 'O', 'R'],
+      r: ['O', 'G', 'G'],
+      b: ['B', 'B', 'B'],
+      l: ['R', 'R', 'G'],
     },
     arrows: [
-      [1, 5],
-      [2, 8],
-      [5, 1],
-      [8, 2],
+      [5, 7],
+      [6, 8],
+      [7, 5],
+      [8, 6],
     ],
   },
   {
@@ -250,16 +252,16 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     standardAlg: "R' U2 R U2 R' F R U R' U' R' F' R2",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
-      f: ['G', 'R', 'O'],
-      r: ['G', 'O', 'B'],
-      b: ['B', 'B', 'O'],
-      l: ['R', 'G', 'R'],
+      f: ['O', 'G', 'R'],
+      r: ['O', 'O', 'G'],
+      b: ['B', 'R', 'B'],
+      l: ['R', 'B', 'G'],
     },
     arrows: [
-      [2, 8],
-      [3, 7],
-      [7, 3],
-      [8, 2],
+      [1, 3],
+      [3, 1],
+      [6, 8],
+      [8, 6],
     ],
   },
   {

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { arrowPaths } from '@/lib/figure/arrows';
 
-import { PLL_PRESETS, PLL_SHAPE_ORDER } from './pll';
+import { PLL_PRESETS, PLL_SHAPE_ORDER, type PllPreset } from './pll';
 import {
   expectStandardAlgReadable,
   expectStandardAlgSolves,
   expectStandardAlgSolvesCase,
-  expectViewMatchesStandardAlg,
+  expectViewMatchesStandardAlgFromAnySide,
   expectViewShape,
 } from './preset.fixtures';
 
@@ -41,9 +41,9 @@ const EXPECTED_ARROWS: Record<string, [number, number][]> = {
     [8, 0],
   ],
   Ab: [
-    [0, 8],
-    [8, 2],
+    [0, 6],
     [2, 0],
+    [6, 2],
   ],
   E: [
     [0, 6],
@@ -52,22 +52,22 @@ const EXPECTED_ARROWS: Record<string, [number, number][]> = {
     [8, 2],
   ],
   T: [
-    [2, 8],
-    [8, 2],
-    [3, 5],
-    [5, 3],
+    [1, 7],
+    [6, 8],
+    [7, 1],
+    [8, 6],
   ],
   F: [
-    [1, 7],
-    [7, 1],
-    [2, 8],
-    [8, 2],
+    [3, 5],
+    [5, 3],
+    [6, 8],
+    [8, 6],
   ],
   Ja: [
-    [1, 5],
-    [5, 1],
-    [2, 8],
-    [8, 2],
+    [5, 7],
+    [6, 8],
+    [7, 5],
+    [8, 6],
   ],
   Jb: [
     [3, 7],
@@ -82,10 +82,10 @@ const EXPECTED_ARROWS: Record<string, [number, number][]> = {
     [8, 6],
   ],
   Rb: [
-    [2, 8],
-    [8, 2],
-    [3, 7],
-    [7, 3],
+    [1, 3],
+    [3, 1],
+    [6, 8],
+    [8, 6],
   ],
   Y: [
     [0, 8],
@@ -149,6 +149,49 @@ function sortedArrows(arrows: readonly (readonly [number, number])[]): string[] 
   return arrows.map(([from, to]) => `${from}>${to}`).sort();
 }
 
+type SideSticker = readonly ['f' | 'r' | 'b' | 'l', 0 | 1 | 2];
+
+// 上面の位置ごとの、側面のステッカーの場所。角は上から見て右回りに先に来る面を先に書く (PLLは角がねじれないので、移っても順が保たれる)
+const SIDE_STICKERS: Record<number, readonly SideSticker[]> = {
+  0: [
+    ['l', 0],
+    ['b', 0],
+  ],
+  1: [['b', 1]],
+  2: [
+    ['b', 2],
+    ['r', 0],
+  ],
+  3: [['l', 1]],
+  5: [['r', 1]],
+  6: [
+    ['f', 0],
+    ['l', 2],
+  ],
+  7: [['f', 1]],
+  8: [
+    ['r', 2],
+    ['f', 2],
+  ],
+};
+
+// 矢印どおりにパーツを移したあとの側面の色
+function sidesAfterArrows(preset: PllPreset): Record<'f' | 'r' | 'b' | 'l', string[]> {
+  const sides = { f: [...preset.view.f], r: [...preset.view.r], b: [...preset.view.b], l: [...preset.view.l] };
+  for (const [from, to] of preset.arrows) {
+    const sources = SIDE_STICKERS[from] ?? [];
+    const targets = SIDE_STICKERS[to] ?? [];
+    targets.forEach(([side, index], order) => {
+      const source = sources[order];
+      if (source === undefined) {
+        throw new Error(`arrow ${String(from)} -> ${String(to)} joins a corner and an edge`);
+      }
+      sides[side][index] = preset.view[source[0]][source[1]];
+    });
+  }
+  return sides;
+}
+
 describe('PLL_PRESETS', () => {
   it('21 種ある', () => {
     expect(PLL_PRESETS).toHaveLength(21);
@@ -186,6 +229,35 @@ describe('PLL_PRESETS', () => {
     }
   });
 
+  // 図を回して色の巡回を忘れると、入れ替わらないパーツが別の色の面に来る。手順との照合は見る側を問わないので、ここで止める
+  it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
+    '%s は矢印どおりに入れ替えると、側面が前から 緑 橙 青 赤 に揃う',
+    (_, preset) => {
+      expect(sidesAfterArrows(preset)).toEqual({
+        f: ['G', 'G', 'G'],
+        r: ['O', 'O', 'O'],
+        b: ['B', 'B', 'B'],
+        l: ['R', 'R', 'R'],
+      });
+    },
+  );
+
+  it.each(
+    PLL_PRESETS.filter((preset) => preset.shape === 'headlights1').map((preset) => [preset.name, preset] as const),
+  )('%s はヘッドライトが奥にある', (_, preset) => {
+    const [left, middle, right] = preset.view.b;
+    expect(left).toBe(right);
+    expect(middle).not.toBe(left);
+  });
+
+  it.each(
+    PLL_PRESETS.filter((preset) => preset.shape === 'bar1' || preset.shape === 'barAndHeadlights3').map(
+      (preset) => [preset.name, preset] as const,
+    ),
+  )('%s は3連が奥にある', (_, preset) => {
+    expect(new Set(preset.view.b).size).toBe(1);
+  });
+
   it('形の分類は並び順の表にあるものだけ', () => {
     for (const preset of PLL_PRESETS) {
       expect(PLL_SHAPE_ORDER).toContain(preset.shape);
@@ -209,9 +281,9 @@ describe('PLL のプリセット', () => {
   );
 
   it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
-    '%s の図の配置は手順から計算した状態と一致する (上面の向きは 4 通りのどれか)',
+    '%s の図の配置は手順から計算した状態と一致する (上面の向きと見る側は 4 通りずつのどれか)',
     async (_, preset) => {
-      await expectViewMatchesStandardAlg(preset.standardAlg, preset.view);
+      await expectViewMatchesStandardAlgFromAnySide(preset.standardAlg, preset.view);
     },
   );
 });
