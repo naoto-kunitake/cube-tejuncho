@@ -9,6 +9,7 @@ import {
   sideColorAt,
   sideTurnsOf,
   type TopView,
+  turnTopView,
 } from './view';
 
 const UA: TopView = {
@@ -154,5 +155,40 @@ describe('orientationView', () => {
     const figure = orientationView(recolored, 'white');
     expect(figure.u.filter((color) => color === 'W')).toHaveLength(7);
     expect(figure.u.filter((color) => color === 'N')).toHaveLength(2);
+  });
+});
+
+describe('turnTopView', () => {
+  // 左にヘッドライト (赤)。上面は位置が分かるように左上の1枚だけ白にする
+  const RB: TopView = {
+    u: ['W', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
+    f: ['G', 'R', 'O'],
+    r: ['G', 'O', 'B'],
+    b: ['B', 'B', 'O'],
+    l: ['R', 'G', 'R'],
+  };
+
+  it('0回なら同じ図', () => {
+    expect(turnTopView(RB, 0)).toEqual(RB);
+  });
+
+  it('右回りに1回で、左の側面が後ろへ、後ろが右へ、右が手前へ、手前が左へ移る', () => {
+    const view = turnTopView(RB, 1);
+    expect(view.b).toEqual(['R', 'G', 'R']);
+    expect(view.r).toEqual(['B', 'B', 'O']);
+    expect(view.f).toEqual(['B', 'O', 'G']);
+    expect(view.l).toEqual(['G', 'R', 'O']);
+  });
+
+  it('右回りに1回で、上面の左上は右上へ移る', () => {
+    expect(turnTopView(RB, 1).u).toEqual(['Y', 'Y', 'W', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y']);
+  });
+
+  it('右回りに3回で、左のヘッドライトが手前に来る', () => {
+    expect(turnTopView(RB, 3).f).toEqual(['R', 'G', 'R']);
+  });
+
+  it('4回で元に戻る', () => {
+    expect(turnTopView(RB, 4)).toEqual(RB);
   });
 });

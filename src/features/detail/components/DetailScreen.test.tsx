@@ -7,6 +7,7 @@ import type * as TwistyExports from '@/components/player/twisty';
 import { copy } from '@/copy';
 import { type AlgEntry, createEmptyDocument } from '@/data/document';
 import { useDocumentStore } from '@/data/store';
+import * as StartView from '@/lib/cube/start-view';
 import * as StepViews from '@/lib/cube/step-views';
 
 import { DetailScreen } from './DetailScreen';
@@ -20,6 +21,11 @@ vi.mock('@/components/player/twisty', async (importOriginal) => {
 vi.mock('@/lib/cube/step-views', async (importOriginal) => {
   const original = await importOriginal<typeof StepViews>();
   return { ...original, stepViewsOf: vi.fn(original.stepViewsOf) };
+});
+
+vi.mock('@/lib/cube/start-view', async (importOriginal) => {
+  const original = await importOriginal<typeof StartView>();
+  return { ...original, startViewOf: vi.fn(original.startViewOf) };
 });
 
 function renderDetail(path: string) {
@@ -390,5 +396,100 @@ describe('DetailScreen の1手ごとの図', () => {
     useDocumentStore.setState({ document });
     const { container } = renderDetail('/p/p1');
     expect(await drawnStepFigureCells(container)).toHaveLength(7);
+  });
+});
+
+describe('DetailScreen の始める向きの図', () => {
+  const RB_ALG = "R' U2 R U2 R' F R U R' U' R' F' R2";
+
+  // 図のステッカーは上面9、後ろ3、手前3、左3、右3の順に並ぶ
+  const frontStickers = (figure: HTMLElement): SVGRectElement[] => [...figure.querySelectorAll('rect')].slice(12, 15);
+
+  it('登録した手順に、始める向きの図を出す', async () => {
+    useDocumentStore.getState().saveRegistration('pll-rb', { recognition: '', mainAlg: alg(RB_ALG), altAlgs: [] });
+    renderDetail('/p/pll-rb');
+    expect(await screen.findByRole('img', { name: copy.detail.startFigure })).toBeInTheDocument();
+  });
+
+  it('始める向きの図は、手順を回し始める向きの図 (Rbは奥のヘッドライトが手前に来る)', async () => {
+    useDocumentStore.getState().saveRegistration('pll-rb', { recognition: '', mainAlg: alg(RB_ALG), altAlgs: [] });
+    renderDetail('/p/pll-rb');
+    const [left, middle, right] = frontStickers(await screen.findByRole('img', { name: copy.detail.startFigure }));
+    expect(left?.style.fill).toBe(right?.style.fill);
+    expect(middle?.style.fill).not.toBe(left?.style.fill);
+  });
+
+  it('始める向きの図の手前の色は、1手ごとの図の1マス目の前面の上段と同じ', async () => {
+    useDocumentStore.getState().saveRegistration('pll-rb', { recognition: '', mainAlg: alg(RB_ALG), altAlgs: [] });
+    const { container } = renderDetail('/p/pll-rb');
+    const front = frontStickers(await screen.findByRole('img', { name: copy.detail.startFigure }));
+    // 3面の図のステッカーは上面9、前面9、右面9の順に並ぶ
+    const stepFront = firstStickers(await drawnStepFigureCells(container)).slice(9, 12);
+    expect(front.map((sticker) => sticker.style.fill)).toEqual(stepFront.map((sticker) => sticker.style.fill));
+  });
+
+  it('白上の設定でも、始める向きの図の手前の色は、1手ごとの図の1マス目の前面の上段と同じ', async () => {
+    useDocumentStore.getState().updateSettings({ topColor: 'white' });
+    useDocumentStore.getState().saveRegistration('pll-rb', { recognition: '', mainAlg: alg(RB_ALG), altAlgs: [] });
+    const { container } = renderDetail('/p/pll-rb');
+    const front = frontStickers(await screen.findByRole('img', { name: copy.detail.startFigure }));
+    const stepFront = firstStickers(await drawnStepFigureCells(container)).slice(9, 12);
+    expect(front.map((sticker) => sticker.style.fill)).toEqual(stepFront.map((sticker) => sticker.style.fill));
+  });
+
+  it('図と同じ向きから始める手順にも出す (メイン手順とほかの手順の両方)', async () => {
+    registerMainAlg("M2 U M U2 M' U M2", [alg("R2 U' S' U2 S U' R2")]);
+    renderDetail('/p/pll-ua');
+    await waitFor(() => {
+      expect(screen.getAllByRole('img', { name: copy.detail.startFigure })).toHaveLength(2);
+    });
+  });
+
+  it('パターンを揃えない手順には出さない', async () => {
+    registerMainAlg("R U R' U'");
+    renderDetail('/p/pll-ua');
+    // 計算中は文字だけ出ているので、消えるのを待てば計算の完了を待つことになる
+    await waitFor(() => {
+      expect(screen.queryByText(copy.detail.startFigure)).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('img', { name: copy.detail.startFigure })).not.toBeInTheDocument();
+  });
+
+  it('向きの計算に失敗したら、枠と文字を残さない', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(StartView.startViewOf).mockRejectedValueOnce(new Error('boom'));
+    registerMainAlg("M2 U M U2 M' U M2");
+    renderDetail('/p/pll-ua');
+    await waitFor(() => {
+      expect(screen.queryByText(copy.detail.startFigure)).not.toBeInTheDocument();
+    });
+    consoleError.mockRestore();
+  });
+
+  it('自作のパターンには出さない', () => {
+    const document = createEmptyDocument();
+    document.categories = [{ id: 'c1', name: 'COLL' }];
+    document.patterns = [{ id: 'p1', categoryId: 'c1', name: 'Sune', createdAt: '', updatedAt: '' }];
+    document.registrations = [
+      { patternId: 'p1', recognition: '', mainAlg: alg("R U R' U R U2 R'"), altAlgs: [], createdAt: '', updatedAt: '' },
+    ];
+    useDocumentStore.setState({ document });
+    renderDetail('/p/p1');
+    expect(screen.queryByText(copy.detail.startFigure)).not.toBeInTheDocument();
+  });
+
+  it('未登録なら基本手順のカードに出す', async () => {
+    renderDetail('/p/pll-rb');
+    expect(await screen.findByRole('img', { name: copy.detail.startFigure })).toBeInTheDocument();
+  });
+
+  it('OLLの始める向きの図は、上面の色のステッカーだけ色がある', async () => {
+    useDocumentStore
+      .getState()
+      .saveRegistration('oll-27', { recognition: '', mainAlg: alg("y R U R' U R U2 R'"), altAlgs: [] });
+    renderDetail('/p/oll-27');
+    const figure = await screen.findByRole('img', { name: copy.detail.startFigure });
+    const stickers = [...figure.querySelectorAll('rect')];
+    expect(stickers.filter((rect) => rect.style.fill !== 'var(--sticker-none)')).toHaveLength(9);
   });
 });

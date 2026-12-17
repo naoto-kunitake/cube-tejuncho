@@ -10,7 +10,7 @@ export type FrontColor = (typeof FRONT_COLORS)[number];
 export type Side<T> = readonly [T, T, T];
 export type TopFace<T> = readonly [T, T, T, T, T, T, T, T, T];
 
-// 標準形: 上面9マス (左上から行ごと) + 側面の上段3マスずつ (左から)
+// 標準形: 上面9マス (左上から行ごと) + 側面の上段3マスずつ。上から見た並びで、前面と後面は左から右、右面と左面は奥から手前
 export type TopView = {
   u: TopFace<StickerColor>;
   f: Side<StickerColor>;
@@ -135,6 +135,31 @@ export function pairView(view: CubeView, pair: PairMask): CubeFigureView {
   const keep = (face: TopFace<StickerColor>, mask: TopFace<boolean>): TopFace<FigureColor> =>
     mapFace(face, (color, index) => (mask[index] === true || index === CENTER_INDEX ? color : 'N'));
   return { u: keep(view.u, pair.u), f: keep(view.f, pair.f), r: keep(view.r, pair.r) };
+}
+
+// 右面と左面は上から見て奥から手前の順なので、右回りに回すと前面・後面の左から右の順とは逆になる
+function reversedSide<T>(side: Side<T>): Side<T> {
+  return [side[2], side[1], side[0]];
+}
+
+function quarterTurned(view: TopView): TopView {
+  const [u0, u1, u2, u3, u4, u5, u6, u7, u8] = view.u;
+  return {
+    u: [u6, u3, u0, u7, u4, u1, u8, u5, u2],
+    f: reversedSide(view.r),
+    r: view.b,
+    b: reversedSide(view.l),
+    l: view.f,
+  };
+}
+
+// 図を上から見て右回りに90度ずつ回す (上の層だけをUで回したときの見え方)
+export function turnTopView(view: TopView, quarterTurns: number): TopView {
+  let turned = view;
+  for (let count = 0; count < quarterTurns; count += 1) {
+    turned = quarterTurned(turned);
+  }
+  return turned;
 }
 
 export const TOP_LETTER: Record<TopColor, StickerColor> = { yellow: 'Y', white: 'W' };
