@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { AlgText } from '@/components/AlgText';
 import { type FigureSettings, PresetFigure } from '@/components/figures/PresetFigure';
+import { useFigureFrontColor } from '@/components/figures/useFigureFrontColor';
 import { copy } from '@/copy';
 import type { Settings } from '@/data/document';
 import type { Preset } from '@/data/presets/catalog';
@@ -26,6 +27,7 @@ type PresetTileProps = {
 export function PresetTile({ preset, settings, categoryLabel, name, isRegistered, mainAlg }: PresetTileProps) {
   const isList = settings.listView === 'list';
   const alg = formatAlg(mainAlg, settings.wideStyle);
+  const figureFrontColor = useFigureFrontColor(preset, mainAlg);
   return (
     <Link
       to={`/p/${preset.id}`}
@@ -43,6 +45,7 @@ export function PresetTile({ preset, settings, categoryLabel, name, isRegistered
       <PresetFigure
         preset={preset}
         settings={settings}
+        figureFrontColor={figureFrontColor}
         label={name}
         className={isList ? 'w-14 flex-none' : 'aspect-square w-full'}
       />

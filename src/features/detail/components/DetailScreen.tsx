@@ -95,7 +95,7 @@ function PresetDetail({ preset, registration, settings, onPlay }: PresetDetailPr
     <ScreenBody>
       {/* 大きな図 = パターンそのもの (全色 + 矢印)、隣の灰色の図 = 何を見るか。ラベルは付けない (並べば自明) */}
       <div className="flex flex-col items-center gap-6 rounded-md border border-line bg-surface p-4">
-        <PatternFigures preset={preset} settings={settings} />
+        <PatternFigures preset={preset} settings={settings} mainAlg={registration?.mainAlg.text ?? ''} />
         <Recognition recognition={registration?.recognition ?? ''} editPath={editPath} />
       </div>
       <Section title={copy.detail.alg}>

@@ -88,13 +88,15 @@ function draftIdOf(target: EditTarget): string {
 type EditFigureProps = {
   preset: Preset;
   settings: Settings;
+  // 図の色は保存済みのメイン手順で決める。入力の途中の手順で決めると、打つたびに色が変わる
+  mainAlg: string;
 };
 
 // 図は詳細と同じ大きさ・位置 (上端をカードの中の図に揃えて17下げる)。判断を書くときの参考に出す
-function EditFigure({ preset, settings }: EditFigureProps) {
+function EditFigure({ preset, settings, mainAlg }: EditFigureProps) {
   return (
     <div className="flex justify-center pt-4.25">
-      <PatternFigures preset={preset} settings={settings} />
+      <PatternFigures preset={preset} settings={settings} mainAlg={mainAlg} />
     </div>
   );
 }
@@ -302,7 +304,9 @@ export function EditForm({
       />
       {/* キーパッドが出ている間は、欄がその裏に隠れないよう下に余白を足す */}
       <ScreenBody className={cn(keypad.isOpen && KEYPAD_SPACE_CLASS.padding)}>
-        {target.kind === 'preset' && <EditFigure preset={target.preset} settings={settings} />}
+        {target.kind === 'preset' && (
+          <EditFigure preset={target.preset} settings={settings} mainAlg={registration?.mainAlg.text ?? ''} />
+        )}
         {/* 名前とカテゴリはプリセットでは図と結び付いた固定値なので自作のときだけ編集できる */}
         {isCustom && (
           <>
