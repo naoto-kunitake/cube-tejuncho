@@ -17,7 +17,7 @@ import { type Facelets, faceletsOf, pieceFaceOf, pieceOfColors } from './sticker
 
 // 手順の適用前の状態 (= パターン)。基本手順は図の枠 (黄上・緑前) で書かれているので、
 // 再生の開始姿勢と同じ手順 (z2で持ち替えてから逆手順) を揃った状態に掛ける
-const FIGURE_FRAME = { topColor: 'yellow', frontColor: 'green' } as const;
+export const FIGURE_FRAME = { topColor: 'yellow', frontColor: 'green' } as const;
 
 // 再生の開始状態 (手順の適用前)
 export async function startStateOf(alg: Alg, settings: ViewSettings): Promise<CubeState> {
