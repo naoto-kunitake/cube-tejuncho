@@ -52,12 +52,12 @@ type AltAlgsSectionProps = {
   altAlgs: readonly AlgEntry[];
   wideStyle: Settings['wideStyle'];
   editPath: string;
-  caseCheck: CaseCheck | undefined;
+  preset: Preset | undefined;
   onPlay: (algText: string) => void;
 };
 
 // ほかの手順。1つもなければ見出しも出さない。通し番号はメイン手順の次から
-function AltAlgsSection({ altAlgs, wideStyle, editPath, caseCheck, onPlay }: AltAlgsSectionProps) {
+function AltAlgsSection({ altAlgs, wideStyle, editPath, preset, onPlay }: AltAlgsSectionProps) {
   if (altAlgs.length === 0) {
     return null;
   }
@@ -70,7 +70,7 @@ function AltAlgsSection({ altAlgs, wideStyle, editPath, caseCheck, onPlay }: Alt
           wideStyle={wideStyle}
           index={index + 1}
           editPath={editPath}
-          caseCheck={caseCheck}
+          preset={preset}
           onPlay={() => {
             onPlay(alg.text);
           }}
@@ -90,7 +90,6 @@ type PresetDetailProps = {
 function PresetDetail({ preset, registration, settings, onPlay }: PresetDetailProps) {
   const addRegistration = useDocumentStore((state) => state.addRegistration);
   const editPath = `/p/${preset.id}/edit`;
-  const caseCheck = caseCheckOf(preset);
 
   return (
     <ScreenBody>
@@ -102,7 +101,7 @@ function PresetDetail({ preset, registration, settings, onPlay }: PresetDetailPr
       <Section title={copy.detail.alg}>
         {registration === undefined ? (
           <StandardAlgCard
-            alg={preset.standardAlg}
+            preset={preset}
             wideStyle={settings.wideStyle}
             editPath={editPath}
             onUse={() => {
@@ -118,7 +117,7 @@ function PresetDetail({ preset, registration, settings, onPlay }: PresetDetailPr
             wideStyle={settings.wideStyle}
             index={0}
             editPath={editPath}
-            caseCheck={caseCheck}
+            preset={preset}
             onPlay={() => {
               onPlay(registration.mainAlg.text);
             }}
@@ -129,7 +128,7 @@ function PresetDetail({ preset, registration, settings, onPlay }: PresetDetailPr
         altAlgs={registration?.altAlgs ?? []}
         wideStyle={settings.wideStyle}
         editPath={editPath}
-        caseCheck={caseCheck}
+        preset={preset}
         onPlay={onPlay}
       />
     </ScreenBody>
@@ -169,7 +168,7 @@ function CustomDetail({ pattern, registration, settings, onPlay }: CustomDetailP
             wideStyle={settings.wideStyle}
             index={0}
             editPath={editPath}
-            caseCheck={undefined}
+            preset={undefined}
             onPlay={() => {
               onPlay(mainAlg);
             }}
@@ -180,7 +179,7 @@ function CustomDetail({ pattern, registration, settings, onPlay }: CustomDetailP
         altAlgs={registration?.altAlgs ?? []}
         wideStyle={settings.wideStyle}
         editPath={editPath}
-        caseCheck={undefined}
+        preset={undefined}
         onPlay={onPlay}
       />
     </ScreenBody>

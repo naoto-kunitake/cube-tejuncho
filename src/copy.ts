@@ -53,6 +53,7 @@ type Copy = {
     mnemonic: string;
     fingering: string;
     algMismatch: string;
+    startFigure: string;
   };
   edit: {
     title: (name: string) => string;
@@ -307,6 +308,7 @@ export const copy = {
     mnemonic: '覚え方',
     fingering: '指使い',
     algMismatch: 'この手順を回しても揃いません',
+    startFigure: '始める向き',
   },
   edit: {
     title: (name) => `${name}を編集`,
