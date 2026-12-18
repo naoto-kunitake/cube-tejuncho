@@ -26,6 +26,11 @@ describe('OLL_PRESETS', () => {
     expectStandardAlgReadable(preset.standardAlg);
   });
 
+  // 先頭にyがあると、始める向きの図が示す向きからさらに持ち替えることになり、1手ごとの図と再生に持ち替えの1手が余る
+  it.each(cases)('%s の基本手順は y の持ち替えから始まらない', (_, preset) => {
+    expect(preset.standardAlg).not.toMatch(/^y/);
+  });
+
   it.each(cases)('%s の図は上面 9 と側面 3 ずつ', (_, preset) => {
     expectViewShape(preset.view);
   });

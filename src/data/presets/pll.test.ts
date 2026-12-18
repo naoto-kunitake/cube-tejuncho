@@ -206,6 +206,14 @@ describe('PLL_PRESETS', () => {
     expectStandardAlgReadable(preset.standardAlg);
   });
 
+  // 先頭にyがあると、始める向きの図が示す向きからさらに持ち替えることになり、1手ごとの図と再生に持ち替えの1手が余る
+  it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
+    '%s の基本手順は y の持ち替えから始まらない',
+    (_, preset) => {
+      expect(preset.standardAlg).not.toMatch(/^y/);
+    },
+  );
+
   it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
     '%s の矢印が確定した置換の型と一致する',
     (name, preset) => {

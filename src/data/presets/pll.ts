@@ -192,7 +192,7 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     id: 'pll-ja',
     name: 'Ja',
     shape: 'bar1',
-    standardAlg: "y2 x R2 F R F' R U2 r' U r U2 x'",
+    standardAlg: "x R2 F R F' R U2 r' U r U2 x'",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
       f: ['B', 'B', 'G'],
@@ -344,7 +344,7 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     id: 'pll-ga',
     name: 'Ga',
     shape: 'headlights1',
-    standardAlg: "y R2 U R' U R' U' R U' R2 D U' R' U R D'",
+    standardAlg: "R2 U R' U R' U' R U' R2 D U' R' U R D'",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
       f: ['B', 'R', 'G'],
@@ -386,7 +386,7 @@ export const PLL_PRESETS: readonly PllPreset[] = [
     id: 'pll-gc',
     name: 'Gc',
     shape: 'headlights1',
-    standardAlg: "y R2 U' R U' R U R' U R2 D' U R U' R' D",
+    standardAlg: "R2 U' R U' R U R' U R2 D' U R U' R' D",
     view: {
       u: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'],
       f: ['B', 'R', 'G'],
