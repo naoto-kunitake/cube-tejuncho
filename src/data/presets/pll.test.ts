@@ -7,7 +7,7 @@ import {
   expectStandardAlgReadable,
   expectStandardAlgSolves,
   expectStandardAlgSolvesCase,
-  expectViewMatchesStandardAlgFromAnySide,
+  expectViewMatchesStandardAlg,
   expectViewShape,
 } from './preset.fixtures';
 
@@ -229,16 +229,14 @@ describe('PLL_PRESETS', () => {
     }
   });
 
-  // 図を回して色の巡回を忘れると、入れ替わらないパーツが別の色の面に来る。手順との照合は見る側を問わないので、ここで止める
+  // 図の色は基本手順を回し始める直前の色なので、揃ったあとに前に来る色はパターンごとに違う。
+  // 矢印か色のどちらかを取り違えると、面が1色にならないか、色の並びが崩れる
   it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
-    '%s は矢印どおりに入れ替えると、側面が前から 緑 橙 青 赤 に揃う',
+    '%s は矢印どおりに入れ替えると、側面が1色ずつに揃い、緑 橙 青 赤 の順に並ぶ',
     (_, preset) => {
-      expect(sidesAfterArrows(preset)).toEqual({
-        f: ['G', 'G', 'G'],
-        r: ['O', 'O', 'O'],
-        b: ['B', 'B', 'B'],
-        l: ['R', 'R', 'R'],
-      });
+      const sides = sidesAfterArrows(preset);
+      const order = [sides.f, sides.r, sides.b, sides.l].map((side) => [...new Set(side)].join(''));
+      expect(['GOBR', 'OBRG', 'BRGO', 'RGOB']).toContain(order.join(''));
     },
   );
 
@@ -281,9 +279,9 @@ describe('PLL のプリセット', () => {
   );
 
   it.each(PLL_PRESETS.map((preset) => [preset.name, preset] as const))(
-    '%s の図の配置は手順から計算した状態と一致する (上面の向きと見る側は 4 通りずつのどれか)',
+    '%s の図の配置は手順から計算した状態と一致する (上面の向きは 4 通りのどれか)',
     async (_, preset) => {
-      await expectViewMatchesStandardAlgFromAnySide(preset.standardAlg, preset.view);
+      await expectViewMatchesStandardAlg(preset.standardAlg, preset.view);
     },
   );
 });

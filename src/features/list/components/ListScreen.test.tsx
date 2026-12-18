@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -109,6 +109,25 @@ describe('ListScreen', () => {
     expect(tile).toHaveAttribute('href', '/p/oll-21');
     expect(tile).toHaveTextContent(/^21$/);
     expect(within(tile).getByRole('img', { name: '21' })).toBeInTheDocument();
+  });
+
+  it('登録したPLLの図は、メイン手順の始まりの色の組で描く (Uaの奥の3連が青から橙になる)', async () => {
+    useDocumentStore.getState().saveRegistration('pll-ua', {
+      recognition: '',
+      mainAlg: { text: "M2 U M U2 M' U M2 U", mnemonic: '', fingering: '' },
+      altAlgs: [],
+    });
+    render(
+      <MemoryRouter>
+        <ListScreen />
+      </MemoryRouter>,
+    );
+    const figure = screen.getByRole('img', { name: 'Ua' });
+    // 図のステッカーは上面9、後ろ3の順に並ぶ
+    const backFills = () => [...figure.querySelectorAll('rect')].slice(9, 12).map((rect) => rect.style.fill);
+    await waitFor(() => {
+      expect(backFills()).toEqual(['var(--sticker-orange)', 'var(--sticker-orange)', 'var(--sticker-orange)']);
+    });
   });
 
   it('一覧の図には入れ替えの矢印を描かない', () => {

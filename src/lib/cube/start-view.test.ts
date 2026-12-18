@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TopView } from '@/lib/figure/view';
+import { recolorView, type TopView, turnTopView } from '@/lib/figure/view';
 
 import { cubingAlgOrThrow } from './alg.fixtures';
-import { startViewOf } from './start-view';
+import { figureFrontColorOf, startViewOf } from './start-view';
 
 const ALL_Y = ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] as const;
 
@@ -98,5 +98,38 @@ describe('startViewOf', () => {
       frontColor: 'red',
     });
     expect(view?.f).toEqual(['R', 'G', 'R']);
+  });
+});
+
+describe('figureFrontColorOf', () => {
+  it('図と同じ色の組から回し始める手順は緑', async () => {
+    expect(await figureFrontColorOf(cubingAlgOrThrow("M2 U M U2 M' U M2"), UA)).toBe('green');
+  });
+
+  it('図と違う色の組から回し始める手順は、その分だけ巡回した色', async () => {
+    expect(await figureFrontColorOf(cubingAlgOrThrow(RB_ALG), RB_FROM_BACK)).toBe('orange');
+  });
+
+  it('図をその色が前の色に付け替えると、始める向きの図を回した形と一致する', async () => {
+    const alg = cubingAlgOrThrow(RB_ALG);
+    const frontColor = await figureFrontColorOf(alg, RB_FROM_BACK);
+    if (frontColor === null) {
+      throw new Error('figureFrontColorOf returned null');
+    }
+    const recolored = recolorView(RB_FROM_BACK, { topColor: 'yellow', frontColor });
+    const turned = [0, 1, 2, 3].map((count) => turnTopView(recolored, count));
+    expect(turned).toContainEqual(await startViewOf('pll', alg, RB_FROM_BACK, YELLOW_GREEN));
+  });
+
+  it('手順の最後に上面の調整を足すと、その分だけ色が巡回する', async () => {
+    expect(await figureFrontColorOf(cubingAlgOrThrow("M2 U M U2 M' U M2 U"), UA)).toBe('red');
+  });
+
+  it('どの色でも合う図は緑', async () => {
+    expect(await figureFrontColorOf(cubingAlgOrThrow('M2 U M2 U2 M2 U M2'), H)).toBe('green');
+  });
+
+  it('パターンを揃えない手順はnull', async () => {
+    expect(await figureFrontColorOf(cubingAlgOrThrow(SUNE_ALG), UA)).toBeNull();
   });
 });

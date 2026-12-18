@@ -3,6 +3,7 @@ import type { Alg } from 'cubing/alg';
 import {
   type FigureView,
   FRONT_COLORS,
+  type FrontColor,
   orientationView,
   recolorView,
   type TopView,
@@ -49,4 +50,19 @@ export async function startViewOf(
     return null;
   }
   return topViewOf(await startStateOf(alg, settings));
+}
+
+// PLLのパターンの図を、黄上で何色を前にした色の組で描くか。
+// 付け替えずに図を描くと、最後の上面の調整が基本手順と違う手順で、
+// パターンの図と始める向きの図の側面の色が食い違う。
+// 緑から試すのは、HやZのように複数の色で合う図で、色を変えずに済ませるため。
+// どの色でも合わなければnull (パターンを揃えない手順、xやzの持ち替えが残る手順)
+export async function figureFrontColorOf(alg: Alg, figure: TopView): Promise<FrontColor | null> {
+  const start = topViewOf(await caseStartState(alg));
+  const { topColor } = FIGURE_FRAME;
+  const matched = FRONT_COLORS.find((frontColor) => {
+    const recolored = recolorView(figure, { topColor, frontColor });
+    return QUARTER_TURNS.some((count) => isSameFigure(turnTopView(recolored, count), start));
+  });
+  return matched ?? null;
 }
