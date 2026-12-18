@@ -178,7 +178,7 @@ export const OLL_PRESETS: readonly OllPreset[] = [
     id: 'oll-12',
     name: 'OLL 12',
     shape: 'lightning',
-    standardAlg: "y' M' R' U' R U' R' U2 R U' M",
+    standardAlg: "M' R' U' R U' R' U2 R U' M",
     view: {
       u: ['Y', 'Y', 'G', 'G', 'Y', 'Y', 'B', 'R', 'R'],
       f: ['Y', 'Y', 'G'],
@@ -698,7 +698,7 @@ export const OLL_PRESETS: readonly OllPreset[] = [
     id: 'oll-52',
     name: 'OLL 52',
     shape: 'line',
-    standardAlg: "y2 R' F' U' F U' R U R' U R",
+    standardAlg: "R' F' U' F U' R U R' U R",
     view: {
       u: ['O', 'Y', 'B', 'R', 'Y', 'O', 'O', 'Y', 'G'],
       f: ['G', 'G', 'Y'],
